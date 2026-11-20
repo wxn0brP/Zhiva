@@ -18,12 +18,11 @@ The `zhiva` CLI installs, updates and starts applications.
 | `search`  | `s`                         | Search the registry for applications.                |
 | `cdf`     | `create-desktop-file`       | Create desktop shortcuts for an installed app.       |
 | `db`      |                             | Interact with the Zhiva database.                    |
+| `repair`  | `db-repair`, `sync-db`      | Reconcile the app database with installed apps.      |
 | `protocol` |                            | Handle `zhiva://` links.                             |
 | `doctor`  |                             | Check the Zhiva installation.                        |
 | `version` | `--version`, `-v`           | Show version information.                            |
 | `help`    | `h`                         | Show the help message.                               |
-
----
 
 ### `start`
 
@@ -55,8 +54,6 @@ By default the engine and dependencies are checked for updates at most once per 
 - `-d, --deps <mode>`: Controls the update check for dependencies (`0`: auto, at most once per hour, `1`: skip, `2`: force).
 - `-u, --update`: Forces the engine and dependency update (`-e 2 -d 2`).
 
----
-
 ### `install`
 
 Installs an application from a GitHub repository or an archive.
@@ -84,8 +81,6 @@ zhiva install ./my-app.zip
 ```
 
 The `install` command clones the repository into `~/.zhiva/apps`, installs its dependencies using `bun install`, runs the `build` script if defined in `package.json`, and can create desktop shortcuts.
-
----
 
 ### `create`
 
@@ -120,8 +115,6 @@ zhiva start .
 
 A local template must be a Git repository. `git clone` copies commits, not uncommitted changes, so commit the template first or create a temporary repository with the files you want.
 
----
-
 ### `uninstall`
 
 Removes a previously installed application.
@@ -129,8 +122,6 @@ Removes a previously installed application.
 ```bash
 zhiva uninstall <app-name>
 ```
-
----
 
 ### `list`
 
@@ -143,8 +134,6 @@ zhiva list --json
 
 `--json` prints an array of application names.
 
----
-
 ### `update`
 
 Updates all installed Zhiva applications by pulling the latest changes from their respective Git repositories.
@@ -156,8 +145,6 @@ zhiva update --json
 
 `--json` prints a map of application names to `true` (update available) or `false` (up to date) and does not modify anything.
 
----
-
 ### `self`
 
 Updates the Zhiva framework itself, including the `zhiva` CLI, the shared `base-lib` and the native engine.
@@ -165,8 +152,6 @@ Updates the Zhiva framework itself, including the `zhiva` CLI, the shared `base-
 ```bash
 zhiva self
 ```
-
----
 
 ### `search`
 
@@ -183,8 +168,6 @@ zhiva search store
 
 Each entry contains the repository name, description, star count and verification status.
 
----
-
 ### `guess`
 
 Finds installed applications by name using fuzzy matching. Without arguments it lists every installed application.
@@ -193,8 +176,6 @@ Finds installed applications by name using fuzzy matching. Without arguments it 
 zhiva guess
 zhiva guess store
 ```
-
----
 
 ### `cdf`
 
@@ -216,8 +197,6 @@ zhiva cdf Zhiva-store-app d
 zhiva cdf username/repo dm
 ```
 
----
-
 ### `db`
 
 Low-level access to the Valthera database in `~/.zhiva/master.db`. The first argument is `collection.method`; JSON5 objects and arrays are parsed.
@@ -229,7 +208,25 @@ zhiva db pref.find
 
 The result is printed as JSON. The command is meant for debugging, not for application code.
 
----
+### `repair`
+
+Reconciles the app database in `~/.zhiva/master.db` with the directories in `~/.zhiva/apps`.
+
+```bash
+zhiva repair
+zhiva repair --dry-run
+zhiva repair --yes --prune-empty
+```
+
+Apps found on disk but missing from the database are added. Database entries without a matching directory are removed. Directories without `zhiva.json` are reported and left untouched.
+
+**Options:**
+- `--dry-run`: print the diff without applying changes.
+- `-y, --yes`: apply changes without asking for confirmation.
+- `--json`: print the diff as JSON; combine with `--yes` to apply.
+- `--prune-empty`: remove empty namespace directories after the repair.
+
+Without a TTY the command refuses to apply anything unless `--yes` is passed. It exits with code `1` when changes are needed but were not applied.
 
 ### `protocol`
 
@@ -246,8 +243,6 @@ Supported commands:
 zhiva protocol zhiva://start/Zhiva-store-app
 ```
 
----
-
 ### `doctor`
 
 Checks the installation and prints one line per check with a suggested fix for failures.
@@ -258,8 +253,6 @@ zhiva doctor
 
 It verifies Bun, Git, WebKitGTK, GTK 3, `xdg-utils`, the `zhiva://` handler, `PATH`, the native engine, `base-lib` and the database. On Windows it also checks the `zhiva.cmd` launcher, WebView2 and the registry protocol handler. The command exits with code `1` when a required component is missing.
 
----
-
 ### `version`
 
 Shows the CLI version (or the git commit when no version is set), the engine version, the Bun version and the Zhiva root directory.
@@ -269,8 +262,6 @@ zhiva version
 zhiva --version
 zhiva version --json
 ```
-
----
 
 ## Exit codes
 
